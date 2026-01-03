@@ -13,11 +13,10 @@
 
             @if(auth()->user()->is_admin)
                 <li><a href="{{ route('admin.dashboard') }}">Admin Dashboard</a></li>
-                <li><a href="{{ route('faq.admin.index') }}">FAQ Beheer</a></li>
             @endif
 
             @if(auth()->user()->profile_photo)
-                <li><a href="{{ route('profile.edit') }}">Edit Profiel</a></li>
+                <li><a href="{{ route('profiles.edit') }}">Edit Profiel</a></li>
             @endif
 
             <li><a href="{{ route('news.index') }}">Nieuwtjes</a></li>

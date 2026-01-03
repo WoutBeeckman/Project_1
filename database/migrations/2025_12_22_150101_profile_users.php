@@ -16,7 +16,9 @@ return new class extends Migration
             $table->date('birthday')->nullable();
             $table->string('profile_photo')->nullable();
             $table->boolean('is_admin')->default(false);
-    });
+            $table->text('personal_text')->nullable()->after('profile_photo');
+
+        });
     }
     /**
      * Reverse the migrations.
@@ -24,7 +26,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            //
+            $table->dropColumn(['username', 'birthday', 'profile_photo', 'is_admin', 'personal_text']);
         });
     }
+
 };

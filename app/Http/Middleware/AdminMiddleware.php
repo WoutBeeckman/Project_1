@@ -9,11 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param Closure(Request): (Response) $next
-     */
+    // Beschermt routes die enkel door admins mogen worden gebruikt
     public function handle(Request $request, Closure $next)
     {
 

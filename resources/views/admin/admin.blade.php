@@ -6,7 +6,7 @@
 </head>
 <body>
 
-// Navigatie bovenaan pagina
+{{-- Navigatie bovenaan pagina --}}
 @include('components.nav')
 
 <main>

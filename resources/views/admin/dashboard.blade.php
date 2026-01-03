@@ -38,6 +38,9 @@
         @endforeach
         </tbody>
     </table>
+    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+        Nieuwe gebruiker aanmaken
+    </a>
 
     <!-- Nieuwtjes overzicht -->
     <h2 style="margin-top: 30px;">Nieuwtjes beheer</h2>

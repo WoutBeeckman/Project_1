@@ -3,68 +3,57 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
-    // Bekijken profiel
-    public function show(User $user)
+
+    public function show()
     {
         $user = auth()->user();
         return view('profiles.show', compact('user'));
     }
-
-    // Eigen profiel bewerken
+    /**
+     * Toon het profiel bewerken scherm
+     */
     public function edit()
     {
-        $user = Auth::user();
+        $user = Auth::user(); // Haal de ingelogde gebruiker op
         return view('profiles.edit', compact('user'));
     }
 
-    // Opslagen profiel
+    /**
+     * Werk de profielgegevens bij
+     */
     public function update(Request $request)
     {
-        $user = Auth::user();
+        $user = Auth::user(); // Haal de ingelogde gebruiker op
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'username' => ['nullable', 'string', 'max:255'],
-            'birthday' => ['nullable', 'date'],
-            'profile_photo' => ['nullable', 'string', 'max:255'],
-            'personal_text' => 'nullable|string|max:1000',
+        // Valideer alle velden
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => 'nullable|string|unique:users,username,' . $user->id,
+            'birthday' => 'nullable|date',
+            'personal_text' => 'nullable|string',
+            'profile_photo' => 'nullable|image|max:2048', // max 2MB
         ]);
 
-        $user->update($validated);
+        // Als er een nieuwe profielfoto is geüpload, sla deze op
+        if ($request->hasFile('profile_photo')) {
+            // Verwijder oude foto als die bestaat
+            if ($user->profile_photo) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
 
-        return redirect()->route('profile.show', $user)->with('success', 'Profiel bijgewerkt!');
-    }
-
-    public function updateFile(Request $request)
-    {
-        $request->validate([
-            'personal_file' => 'required|image|max:2048', // max 2MB
-        ]);
-
-        $user = auth()->user();
-
-        if ($request->hasFile('personal_file')) {
-            $file = $request->file('personal_file');
-
-            // Geef een unieke naam
-            $filename = time() . '_' . $file->getClientOriginalName();
-
-            // Sla het bestand op in database/profile_photos
-            $destinationPath = public_path('profile_photos');
-            $file->move($destinationPath, $filename);
-
-            // Sla het pad op in de DB
-            $user->profile_photo = 'profile_photos/' . $filename;
-            $user->save();
+            // Sla nieuwe foto op en bewaar pad in $data
+            $data['profile_photo'] = $request->file('profile_photo')->store('profile_photos', 'public');
         }
 
-        return redirect()->back()->with('success', 'Profielfoto geüpload!');
+        // Update de gebruiker met de gevalideerde data
+        $user->update($data);
+
+        // Redirect terug naar profielpagina met succesbericht
+        return redirect()->route('profiles.show')->with('success', 'Profiel succesvol bijgewerkt!');
     }
 }

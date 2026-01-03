@@ -1,4 +1,5 @@
 <?php
+
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -15,8 +16,10 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 
 
 
-// Default naar login
-Route::get('/', function () {return redirect()->route('login');});
+// Default naar home page
+Route::get('/', function () {
+    return view('home');
+})->name('home');
 
 
 // Routes voor registeren
@@ -30,11 +33,16 @@ Route::post('/login', [\App\Http\Controllers\AuthController::class, 'storeLogin'
 // Route logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Route amin
+// Route admin
 Route::middleware(['auth'])->group(function () {
+    // Toggle Admin rechten
     Route::post('/admin/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('admin.users.toggle');
+
+    // Nieuwe user aanmaken
     Route::get('/admin/users/create', [AdminController::class, 'createUser'])->name('admin.users.create');
     Route::post('/admin/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
+
+    // Nieuwsitems beheren
     Route::get('/admin/news', [NewsController::class, 'adminIndex'])->name('news.admin.index');
     Route::get('/admin/news/create', [NewsController::class, 'create'])->name('news.create');
     Route::post('/admin/news', [NewsController::class, 'store'])->name('news.store');
@@ -44,32 +52,28 @@ Route::middleware(['auth'])->group(function () {
 
 });
 
-// Bewerken eigen profiel
 Route::middleware('auth')->group(function () {
     // Bewerk eigen profiel
-    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profiles.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profiles.update');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profiles.show');
+
+    // Profiel foto uploaden
+    Route::put('/profile/file', [ProfileController::class, 'updateFile'])->name('profiles.update_file');
+
+    // FAQ categorie toeveogen (admin)
     Route::get('/admin/faq/categories/create', [FaqController::class, 'createCategory'])
         ->name('faq.admin.create_category');
     Route::post('/admin/faq/categories', [FaqController::class, 'storeCategory'])
         ->name('faq.admin.store_category');
-
-
 });
 
 // Route profiel bekijken
 Route::get('/users/{user}', [ProfileController::class, 'show'])->name('profile.show');
 
+// Admin dashboard
 Route::get('/admin', [AdminController::class, 'dashboard'])
     ->name('admin.dashboard');
-
-// Foto toevoegen
-Route::middleware('auth')->group(function () {
-    Route::put('/profile/file', [ProfileController::class, 'updateFile'])->name('profile.update_file');
-});
-
-
 
 // Routes voor nieuwtjes te bekijken
 Route::get('/nieuwtjes', [NewsController::class, 'index'])->name('news.index');
@@ -77,10 +81,10 @@ Route::get('/nieuwtjes/{newsItem}', [NewsController::class, 'show'])->name('news
 
 
 
-/* Publiek */
+// FAQ
 Route::get('/faq', [FaqController::class, 'index'])->name('faq.index');
 
-/* Admin FAQ */
+// Admin FAQ
 Route::middleware(['auth'])->group(function () {
 
     // FAQ algemeen beheer
@@ -101,28 +105,26 @@ Route::middleware(['auth'])->group(function () {
 
 });
 
-
-Route::get('/contact', [ContactController::class, 'show']);
+// Contact pagina
+Route::get('/contact', [ContactController::class, 'show'])->name('contact.show');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 Route::get('/bedankt', fn () => view('contact.bedankt'));
-
-// contactpagina tonen
-Route::get('/contact', [ContactController::class, 'show'])
-    ->name('contact.show');
 
 // contactformulier verzenden
 // Zonder Mailtrap
 Route::post('/contact', [ContactController::class, 'submit'])
     ->name('contact.submit');
 
-// Show the form to request a password reset
 Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])->name('password.request');
 
-// Handle form submission and send email
 Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])->name('password.email');
 
-// Show the form to reset the password
 Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
 
-// Handle the actual password update
 Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update');
+
+
+Route::get('/test-reset-mail', function () {
+    Mail::to('wout_beeckman@hotmail.com')->send(new \App\Mail\ResetPasswordMail('123456'));
+    return 'Mail should be logged!';
+});

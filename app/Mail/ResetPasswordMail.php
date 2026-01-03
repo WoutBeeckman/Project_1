@@ -8,19 +8,19 @@ use Illuminate\Queue\SerializesModels;
 
 class ResetPasswordMail extends Mailable
 {
-    use Queueable, SerializesModels;
+use Queueable, SerializesModels;
 
-    public $token;
+public $token;
 
-    public function __construct($token)
-    {
-        $this->token = $token;
-    }
+public function __construct($token)
+{
+$this->token = $token;
+}
 
-    public function build()
-    {
-        return $this->subject('Reset Your Password')
-            ->view('contact.reset-password')
-            ->with(['token' => $this->token]);
-    }
+public function build()
+{
+return $this->subject('Reset je wachtwoord')
+->view('contact.reset-password');
+
+}
 }

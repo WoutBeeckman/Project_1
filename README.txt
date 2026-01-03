@@ -10,7 +10,7 @@ Lavarel version: Laravel Framework 12.43.1
 5.  Zorg dat het volgende is ingesteld:
         DB_CONNECTION=sqlite
         DB_DATABASE=/pad/naar/database.sqlite
-6.  php artisan migrate --seed
+6.  php artisan migrate --seed // nodig voor de deafault admin
 7.  php artisan serve
 
 Default Admin Account
